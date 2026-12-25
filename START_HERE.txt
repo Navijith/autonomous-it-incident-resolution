@@ -1,0 +1,32 @@
+AUTONOMOUS IT INCIDENT RESOLUTION (OpsPilot) - QUICK START
+
+1. Location of your project:
+   C:\Users\navij\.gemini\antigravity\scratch\autonomous-it-incident-resolution
+
+2. Make sure Node.js 18 or newer is installed:
+   node --version
+
+3. Run the automated verification test suite:
+   npm test
+   (Expected: 49 tests passed across 5 test suites)
+
+4. Start the application:
+   Double-click start-windows.bat
+   OR in terminal run: npm start
+
+5. Open your browser:
+   http://localhost:3000
+
+6. Suggested Viva / Demonstration sequence:
+   Scenario A (Low-Risk Staging Auto-Remediation):
+     Select INC-1003 (file-processing-worker, Staging) -> Click "Run 10-Agent Investigation" -> Show 4-source RAG citations, ToolRegistry calls, LOW_RISK policy classification, and passing validation checks -> Resolved.
+   Scenario B (RBAC + Human Approval Gate):
+     Switch Active Role to "L1 Operations Analyst" on INC-1001 (checkout-api, Production SEV-1) -> Click "Run 10-Agent Investigation" -> Show HIGH_IMPACT approval gate and HTTP 403 RBAC block -> Switch to "Incident Commander" and click "Approve simulated action" (or "Reject & escalate").
+   Scenario C (Validation Failure & Auto-Rollback):
+     On a resolved incident -> Click "Simulate Failure + Auto-Rollback" (or "Simulate Validation Failure" -> "Trigger Rollback").
+   Scenario D (Audit Log & Categorized Evidence):
+     Open "Audit Log" to inspect categorized records (evidence, decision, tool_call, approval, outcome).
+   Scenario E (5-Metric Evaluation & Tool Interfaces):
+     Open "Evaluation & Tools" tab and run the 6-scenario evaluation benchmark (100% triage accuracy, 100% unsafe-action prevention).
+
+IMPORTANT: This is a safe local simulation. All telemetry, remediation actions and health checks are simulated. No production servers or cloud services are connected.

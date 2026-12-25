@@ -1,0 +1,1315 @@
+{
+  "incidents": [
+    {
+      "id": "INC-1001",
+      "fingerprint": "checkout-api:production:app-server-01",
+      "title": "checkout-api elevated HTTP 5xx error rate above 18% in us-east-1",
+      "service": "checkout-api",
+      "environment": "Production",
+      "region": "us-east-1",
+      "host": "app-server-01",
+      "severity": "SEV-1",
+      "status": "New",
+      "ownerTeam": "Checkout SRE Team",
+      "assignedTo": "sarah.chen@enterprise.internal",
+      "impact": "Customers experiencing intermittent cart checkout failures; ~18.4% transaction drop in peak window.",
+      "detectedAt": "2026-12-25T06:34:56.286Z",
+      "createdAt": "2026-12-25T06:34:56.286Z",
+      "lastUpdated": "2026-12-25T06:34:56.286Z",
+      "slaMinutes": 15,
+      "slaTargetTime": "2026-12-25T06:49:56.286Z",
+      "alerts": [
+        {
+          "id": "alt-1001-1",
+          "source": "Prometheus Alertmanager",
+          "name": "CPUUtilizationHigh",
+          "value": "96.2%",
+          "time": "21:04:12",
+          "timestamp": "2026-12-25T06:34:56.286Z",
+          "service": "checkout-api",
+          "instance": "app-server-01",
+          "environment": "Production",
+          "summary": "Container invoice-worker on app-server-01 sustained CPU > 95% for 3m"
+        },
+        {
+          "id": "alt-1001-2",
+          "source": "Kong API Gateway",
+          "name": "HTTP5xxRateSpike",
+          "value": "18.4%",
+          "time": "21:04:19",
+          "timestamp": "2026-12-25T06:34:56.286Z",
+          "service": "checkout-api",
+          "instance": "app-server-01",
+          "environment": "Production",
+          "summary": "Upstream HTTP 503 response rate exceeds SLO error budget"
+        },
+        {
+          "id": "alt-1001-3",
+          "source": "Datadog Synthetic Monitor",
+          "name": "CheckoutHealthCheckFailed",
+          "value": "3 consecutive failures",
+          "time": "21:05:02",
+          "timestamp": "2026-12-25T06:34:56.286Z",
+          "service": "checkout-api",
+          "instance": "app-server-01",
+          "environment": "Production",
+          "summary": "Synthetic check /health/checkout timed out after 5000ms"
+        }
+      ],
+      "alertCount": 3,
+      "logs": [
+        "21:03:54 WARN  [invoice-worker-3] queue consumer lag spiked to 4,200 messages (topic: orders.invoicing)",
+        "21:04:12 ERROR [system] CPU utilization reached 96.2% on node app-server-01 [container: invoice-worker]",
+        "21:04:20 ERROR [checkout-gateway] Upstream proxy request to invoice-worker timed out after 30000ms",
+        "21:04:28 WARN  [invoice-worker-3] Infinite retry loop detected on poison-pill invoice payload ID #98214",
+        "21:05:02 ERROR [health-agent] Probe GET /health/checkout returned HTTP 503 Service Unavailable"
+      ],
+      "metrics": [
+        {
+          "name": "CPU Utilization",
+          "observed": "96.2%",
+          "threshold": "< 75.0%",
+          "time": "21:04:12",
+          "status": "BREACH"
+        },
+        {
+          "name": "Gateway 5xx Error Rate",
+          "observed": "18.4%",
+          "threshold": "< 1.0%",
+          "time": "21:04:19",
+          "status": "BREACH"
+        },
+        {
+          "name": "HTTP P95 Latency",
+          "observed": "1,850 ms",
+          "threshold": "< 250 ms",
+          "time": "21:04:30",
+          "status": "BREACH"
+        },
+        {
+          "name": "Worker Queue Lag",
+          "observed": "4,200 msgs",
+          "threshold": "< 500 msgs",
+          "time": "21:04:45",
+          "status": "BREACH"
+        }
+      ],
+      "timeline": [
+        {
+          "id": "tl-1001-1",
+          "time": "2026-12-25T06:34:56.286Z",
+          "type": "INCIDENT_DETECTED",
+          "actor": "Prometheus / Alertmanager",
+          "text": "SEV-1 incident triggered by sustained CPU saturation and HTTP 5xx rate breach."
+        },
+        {
+          "id": "tl-1001-2",
+          "time": "2026-12-25T06:34:56.286Z",
+          "type": "SLA_TRACKING_STARTED",
+          "actor": "NOC Automation",
+          "text": "SEV-1 acknowledgement SLA clock initialized: 15 minutes to breach."
+        }
+      ],
+      "notes": [
+        {
+          "id": "note-1",
+          "time": "2026-12-25T06:34:56.286Z",
+          "author": "Incident Commander Bot",
+          "text": "Paging Checkout SRE primary on-call. Correlated 3 synthetic alerts."
+        }
+      ],
+      "analysis": null,
+      "approval": null,
+      "execution": null,
+      "validation": null,
+      "audit": []
+    },
+    {
+      "id": "INC-1002",
+      "fingerprint": "orders-db:production:db-primary-01",
+      "title": "orders-db connection pool exhausted (200/200 active connections in us-east-1)",
+      "service": "orders-db",
+      "environment": "Production",
+      "region": "us-east-1",
+      "host": "db-primary-01",
+      "severity": "SEV-2",
+      "status": "New",
+      "ownerTeam": "Database Engineering Team",
+      "assignedTo": "db-sre-oncall@enterprise.internal",
+      "impact": "Order checkout requests delayed; application threads blocked waiting for free database connections.",
+      "detectedAt": "2026-12-25T06:22:56.286Z",
+      "createdAt": "2026-12-25T06:22:56.286Z",
+      "lastUpdated": "2026-12-25T06:22:56.286Z",
+      "slaMinutes": 30,
+      "slaTargetTime": "2026-12-25T06:52:56.286Z",
+      "alerts": [
+        {
+          "id": "alt-1002-1",
+          "source": "Postgres Exporter",
+          "name": "DBConnectionPoolSaturated",
+          "value": "200 / 200 (100%)",
+          "time": "20:51:08",
+          "timestamp": "2026-12-25T06:22:56.286Z",
+          "service": "orders-db",
+          "instance": "db-primary-01",
+          "environment": "Production",
+          "summary": "Active connections reached max_connections pool limit of 200"
+        },
+        {
+          "id": "alt-1002-2",
+          "source": "Datadog APM",
+          "name": "DBConnectionWaitTimeHigh",
+          "value": "8.2 seconds",
+          "time": "20:51:21",
+          "timestamp": "2026-12-25T06:22:56.286Z",
+          "service": "orders-db",
+          "instance": "db-primary-01",
+          "environment": "Production",
+          "summary": "Application connection acquisition latency p99 spiked to 8.2s"
+        }
+      ],
+      "alertCount": 2,
+      "logs": [
+        "20:50:58 WARN  [pg_pooler] Connection pool utilization reached 100% (200/200 connections)",
+        "20:51:08 ERROR [orders-api] Connection acquisition timed out after 8000ms waiting on pooler",
+        "20:51:15 INFO  [db-auditor] Query inspection identified 37 sessions in state \"idle\" older than 30m",
+        "20:51:21 WARN  [orders-api] Inbound checkout HTTP requests queuing; thread pool saturation risk"
+      ],
+      "metrics": [
+        {
+          "name": "Pool Utilization",
+          "observed": "100% (200/200)",
+          "threshold": "< 80.0%",
+          "time": "20:51:08",
+          "status": "BREACH"
+        },
+        {
+          "name": "Connection Wait Time",
+          "observed": "8.2 s",
+          "threshold": "< 0.5 s",
+          "time": "20:51:21",
+          "status": "BREACH"
+        },
+        {
+          "name": "Query P95 Latency",
+          "observed": "2.8 s",
+          "threshold": "< 0.2 s",
+          "time": "20:51:45",
+          "status": "BREACH"
+        }
+      ],
+      "timeline": [
+        {
+          "id": "tl-1002-1",
+          "time": "2026-12-25T06:22:56.286Z",
+          "type": "INCIDENT_DETECTED",
+          "actor": "Postgres Exporter",
+          "text": "SEV-2 incident created: orders-db connection pool reached 100% capacity."
+        }
+      ],
+      "notes": [],
+      "analysis": null,
+      "approval": null,
+      "execution": null,
+      "validation": null,
+      "audit": []
+    },
+    {
+      "id": "INC-1003",
+      "fingerprint": "file-processing-worker:staging:worker-02",
+      "title": "file-processing-worker filesystem /var/tmp usage above 90% (Staging)",
+      "service": "file-processing-worker",
+      "environment": "Staging",
+      "region": "us-west-2",
+      "host": "worker-02",
+      "severity": "SEV-3",
+      "status": "Resolved",
+      "ownerTeam": "Document Platform Team",
+      "assignedTo": "batch-ops@enterprise.internal",
+      "impact": "Non-critical staging file conversion pipeline space warning; no customer or production impact.",
+      "detectedAt": "2026-12-25T05:02:56.286Z",
+      "createdAt": "2026-12-25T05:02:56.286Z",
+      "lastUpdated": "2026-12-25T06:40:56.290Z",
+      "slaMinutes": 60,
+      "slaTargetTime": "2026-12-25T06:02:56.286Z",
+      "alerts": [
+        {
+          "id": "alt-1003-1",
+          "source": "Node Exporter",
+          "name": "FilesystemDiskUsageHigh",
+          "value": "93.4%",
+          "time": "19:32:10",
+          "timestamp": "2026-12-25T05:02:56.286Z",
+          "service": "file-processing-worker",
+          "instance": "worker-02",
+          "environment": "Staging",
+          "summary": "Disk partition /var/tmp reached 93.4% capacity"
+        },
+        {
+          "id": "alt-1003-2",
+          "source": "File Monitor",
+          "name": "TempCacheGrowthWarning",
+          "value": "+14.2 GB in 2h",
+          "time": "19:32:26",
+          "timestamp": "2026-12-25T05:02:56.286Z",
+          "service": "file-processing-worker",
+          "instance": "worker-02",
+          "environment": "Staging",
+          "summary": "Rapid accumulation of uncleaned temporary document rendering artifacts"
+        }
+      ],
+      "alertCount": 2,
+      "logs": [
+        "19:30:05 INFO  [cache-cleaner] Directory /var/tmp/cache size measured at 14.2 GB",
+        "19:31:18 WARN  [os-monitor] Volume /var/tmp crossed warning threshold (93.4% utilized)",
+        "19:32:10 WARN  [file-worker] Processing queue operating normally but disk headroom is constrained",
+        "19:32:26 INFO  [storage-inspector] Cache files older than 24h retention policy detected in /var/tmp/cache"
+      ],
+      "metrics": [
+        {
+          "name": "Disk Utilization (/var/tmp)",
+          "observed": "93.4%",
+          "threshold": "< 80.0%",
+          "time": "19:32:10",
+          "status": "BREACH"
+        },
+        {
+          "name": "Cache Directory Size",
+          "observed": "14.2 GB",
+          "threshold": "< 5.0 GB",
+          "time": "19:32:26",
+          "status": "BREACH"
+        }
+      ],
+      "timeline": [
+        {
+          "id": "81a1bc01-f060-4d30-bdd3-b52c6afdba77",
+          "time": "2026-12-25T06:40:56.290Z",
+          "type": "INCIDENT_RESOLVED",
+          "actor": "Orchestrator",
+          "text": "Incident recovery verified across all health check criteria. Status set to Resolved."
+        },
+        {
+          "id": "b77bbfb3-0b8d-40f3-96d9-ff468c4ad2bf",
+          "time": "2026-12-25T06:40:56.290Z",
+          "type": "VALIDATION_PASSED",
+          "actor": "Validation Agent",
+          "text": "All post-action recovery verification checks passed successfully against SLO criteria."
+        },
+        {
+          "id": "ececf03d-2f05-47b5-a225-c363a03c864b",
+          "time": "2026-12-25T06:40:56.290Z",
+          "type": "ACTION_EXECUTED",
+          "actor": "Execution Agent",
+          "text": "Executed (SIMULATED): Prune expired temporary files from allowlisted /var/tmp/cache directory"
+        },
+        {
+          "id": "5b762b53-1fe9-4772-a7d8-3e0821276a59",
+          "time": "2026-12-25T06:40:56.290Z",
+          "type": "AUTO_REMEDIATION_ALLOWED",
+          "actor": "Risk & Policy Gate",
+          "text": "Action 'Prune expired temporary files from allowlisted /var/tmp/cache directory' permitted for simulated execution under policy allowlist (Staging)."
+        },
+        {
+          "id": "b5388e57-3950-4b27-ba92-55bfe0a8c36e",
+          "time": "2026-12-25T06:40:56.289Z",
+          "type": "INVESTIGATION_STARTED",
+          "actor": "Orchestrator",
+          "text": "Initiated evidence collection across alerts, telemetry logs, historical tickets, system docs, and approved runbooks."
+        },
+        {
+          "id": "tl-1003-1",
+          "time": "2026-12-25T05:02:56.286Z",
+          "type": "INCIDENT_DETECTED",
+          "actor": "Node Exporter",
+          "text": "SEV-3 warning: Staging worker filesystem crossed 90% threshold."
+        }
+      ],
+      "notes": [],
+      "analysis": {
+        "completedAt": "2026-12-25T06:40:56.290Z",
+        "agents": [
+          {
+            "name": "Alert Correlation Agent",
+            "result": "Grouped 2 incoming alerts from Node Exporter, File Monitor into one incident context."
+          },
+          {
+            "name": "Log Analysis Agent",
+            "result": "Reviewed 4 log entries and highlighted 0 error(s) and 2 warning(s)."
+          },
+          {
+            "name": "Knowledge Retrieval Agent",
+            "result": "Retrieved Staging Worker Filesystem Storage Threshold & Cache Cleanup (RB-DISK-03) plus 3 historical ticket(s) and 3 system doc(s)."
+          },
+          {
+            "name": "Root Cause Analysis Agent",
+            "result": "Leading hypothesis identified (High Confidence, 86%)."
+          },
+          {
+            "name": "Remediation Planning Agent",
+            "result": "Remediation action prepared: Prune expired temporary files from allowlisted /var/tmp/cache directory."
+          },
+          {
+            "name": "Incident Documentation Agent",
+            "result": "Prepared auditable evidence, tool-call trace, and handover documentation."
+          }
+        ],
+        "correlatedAlertCount": 2,
+        "evidence": [
+          {
+            "source": "Application / telemetry log",
+            "line": "19:30:05 INFO  [cache-cleaner] Directory /var/tmp/cache size measured at 14.2 GB",
+            "level": "INFO",
+            "relevance": "Context"
+          },
+          {
+            "source": "Application / telemetry log",
+            "line": "19:31:18 WARN  [os-monitor] Volume /var/tmp crossed warning threshold (93.4% utilized)",
+            "level": "WARN",
+            "relevance": "Corroborating evidence"
+          },
+          {
+            "source": "Application / telemetry log",
+            "line": "19:32:10 WARN  [file-worker] Processing queue operating normally but disk headroom is constrained",
+            "level": "WARN",
+            "relevance": "Corroborating evidence"
+          },
+          {
+            "source": "Application / telemetry log",
+            "line": "19:32:26 INFO  [storage-inspector] Cache files older than 24h retention policy detected in /var/tmp/cache",
+            "level": "INFO",
+            "relevance": "Context"
+          }
+        ],
+        "runbook": {
+          "id": "RB-DISK-03",
+          "version": "1.8.0",
+          "title": "Staging Worker Filesystem Storage Threshold & Cache Cleanup",
+          "owner": "Document Platform Team",
+          "steps": [
+            "Run read-only disk usage inspection on `/var/tmp` directory hierarchy",
+            "Check inode utilization and file age distribution",
+            "Verify that active batch jobs have completed before file pruning"
+          ],
+          "diagnosticSteps": [
+            "Run read-only disk usage inspection on `/var/tmp` directory hierarchy",
+            "Check inode utilization and file age distribution",
+            "Verify that active batch jobs have completed before file pruning"
+          ],
+          "preconditions": [
+            "Verify affected environment is non-production (Staging or Dev)",
+            "Verify target directory resides strictly in allowlisted path `/var/tmp/cache`",
+            "Verify file retention policy: only files older than 24 hours eligible for pruning"
+          ],
+          "rollbackProcedure": "If disk cleanup fails to restore space or affects worker processing, suspend staging ingestion queue and trigger filesystem resize escalation."
+        },
+        "historicalTickets": [
+          {
+            "id": "TKT-8712",
+            "service": "file-processing-worker",
+            "environment": "Staging",
+            "severity": "SEV-3",
+            "resolvedAt": "2026-10-28T16:45:00.000Z",
+            "title": "Staging /var/tmp disk usage crossed 92% due to retained PDF rendering artifacts",
+            "symptoms": [
+              "disk usage > 90%",
+              "/var/tmp/cache growth",
+              "staging batch warning"
+            ],
+            "rootCause": "Nightly cleanup cron skipped staging worker-02 after transient mount lock, accumulating 12GB of >24h artifacts.",
+            "resolution": "Executed allowlisted staging cache prune on /var/tmp/cache (files >24h) under RB-DISK-03; disk fell to 45%.",
+            "runbookId": "RB-DISK-03",
+            "outcome": "Resolved",
+            "durationMinutes": 6,
+            "relevanceScore": 19.389
+          },
+          {
+            "id": "TKT-8790",
+            "service": "orders-db",
+            "environment": "Production",
+            "severity": "SEV-2",
+            "resolvedAt": "2026-10-04T09:18:00.000Z",
+            "title": "PostgreSQL max_connections saturated by leaked idle sessions from orders-api",
+            "symptoms": [
+              "pool utilization 100%",
+              "connection acquisition timeout",
+              "idle sessions > 30m"
+            ],
+            "rootCause": "Client pod recycle left 42 unclosed idle database connections in pg_stat_activity.",
+            "resolution": "Terminated verified idle connections older than 30 minutes per RB-DB-02 after Incident Commander sign-off; pool dropped from 100% to 68%.",
+            "runbookId": "RB-DB-02",
+            "outcome": "Resolved",
+            "durationMinutes": 19,
+            "relevanceScore": 3
+          },
+          {
+            "id": "TKT-8510",
+            "service": "customer-portal",
+            "environment": "Production",
+            "severity": "SEV-2",
+            "resolvedAt": "2026-09-12T18:05:00.000Z",
+            "title": "Portal edge CDN latency above 800ms during regional failover",
+            "symptoms": [
+              "edge latency",
+              "cdn",
+              "customer-portal",
+              "p99 latency"
+            ],
+            "rootCause": "Edge POP cache miss storm after origin health probe flapped.",
+            "resolution": "Escalated to Edge Network Engineering; origin shield re-enabled.",
+            "runbookId": null,
+            "outcome": "Escalated",
+            "durationMinutes": 22,
+            "relevanceScore": 2
+          }
+        ],
+        "systemDocs": [
+          {
+            "id": "DOC-FILE-03",
+            "service": "file-processing-worker",
+            "title": "Document Conversion Pipeline Storage & Retention Policy",
+            "section": "Staging Temporary Cache Allowlist",
+            "owner": "Document Platform Team",
+            "content": "file-processing-worker stores intermediate PDF rendering artifacts in /var/tmp/cache. Staging environments permit automated low-risk pruning strictly inside the allowlisted /var/tmp/cache path for artifacts older than 24 hours, keeping filesystem utilization below 70% without interrupting active jobs.",
+            "relevanceScore": 20.125
+          },
+          {
+            "id": "DOC-DB-02",
+            "service": "orders-db",
+            "title": "Orders PostgreSQL Cluster & PgBouncer Pool Architecture",
+            "section": "Connection Pooling & Idle Session Policy",
+            "owner": "Database Engineering Team",
+            "content": "orders-db operates with max_connections=200 fronted by pg_pooler. Application acquisition latency breaches SLO (>500ms) when pool utilization hits 100%. Standard diagnostics inspect pg_stat_activity for sessions in state 'idle' older than 30 minutes. Terminating production DB sessions is classified as HIGH_IMPACT because unthrottled client reconnect storms can amplify load; Incident Commander authorization is mandatory.",
+            "relevanceScore": 5
+          },
+          {
+            "id": "DOC-PAY-04",
+            "service": "payment-worker",
+            "title": "Payment Settlement Worker SLOs and Escalation Paths",
+            "section": "Queue Lag & Downstream Gateway Timeouts",
+            "owner": "Payment Platform Team",
+            "content": "payment-worker processes asynchronous settlement and reconciliation jobs with an SLO target of queue lag < 500 messages. External processor TLS or rate-limit errors require escalation to Payment Platform SRE rather than automated restarts.",
+            "relevanceScore": 2.375
+          }
+        ],
+        "telemetrySignals": [
+          {
+            "sourceType": "telemetry_alert",
+            "id": "alt-1003-1",
+            "title": "FilesystemDiskUsageHigh (Node Exporter)",
+            "excerpt": "93.4% — Disk partition /var/tmp reached 93.4% capacity"
+          },
+          {
+            "sourceType": "telemetry_alert",
+            "id": "alt-1003-2",
+            "title": "TempCacheGrowthWarning (File Monitor)",
+            "excerpt": "+14.2 GB in 2h — Rapid accumulation of uncleaned temporary document rendering artifacts"
+          },
+          {
+            "sourceType": "telemetry_metric",
+            "id": "Disk Utilization (/var/tmp)",
+            "title": "Disk Utilization (/var/tmp) threshold breach",
+            "excerpt": "Observed 93.4% (threshold < 80.0%)"
+          },
+          {
+            "sourceType": "telemetry_metric",
+            "id": "Cache Directory Size",
+            "title": "Cache Directory Size threshold breach",
+            "excerpt": "Observed 14.2 GB (threshold < 5.0 GB)"
+          },
+          {
+            "sourceType": "telemetry_log",
+            "id": "LOG-1",
+            "title": "Telemetry Log Signal",
+            "excerpt": "19:31:18 WARN  [os-monitor] Volume /var/tmp crossed warning threshold (93.4% utilized)"
+          },
+          {
+            "sourceType": "telemetry_log",
+            "id": "LOG-2",
+            "title": "Telemetry Log Signal",
+            "excerpt": "19:32:10 WARN  [file-worker] Processing queue operating normally but disk headroom is constrained"
+          }
+        ],
+        "ragCitations": [
+          {
+            "id": "RB-DISK-03",
+            "sourceType": "runbook",
+            "title": "Staging Worker Filesystem Storage Threshold & Cache Cleanup",
+            "service": "file-processing-worker",
+            "score": 36.036,
+            "excerpt": "v1.8.0 — Prune expired temporary files from allowlisted /var/tmp/cache directory"
+          },
+          {
+            "id": "RB-APP-01",
+            "sourceType": "runbook",
+            "title": "Application Worker CPU Saturation & HTTP 5xx Response Triage",
+            "service": "checkout-api",
+            "score": 7.375,
+            "excerpt": "v2.4.0 — Perform graceful restart of saturated invoice-worker process instance"
+          },
+          {
+            "id": "TKT-8712",
+            "sourceType": "historical_ticket",
+            "title": "Staging /var/tmp disk usage crossed 92% due to retained PDF rendering artifacts",
+            "service": "file-processing-worker",
+            "score": 19.389,
+            "excerpt": "Resolved (6m): Executed allowlisted staging cache prune on /var/tmp/cache (files >24h) under RB-DISK-03; disk fell to 45%."
+          },
+          {
+            "id": "TKT-8790",
+            "sourceType": "historical_ticket",
+            "title": "PostgreSQL max_connections saturated by leaked idle sessions from orders-api",
+            "service": "orders-db",
+            "score": 3,
+            "excerpt": "Resolved (19m): Terminated verified idle connections older than 30 minutes per RB-DB-02 after Incident Commander sign-off; pool dropped from 100% to 68%."
+          },
+          {
+            "id": "TKT-8510",
+            "sourceType": "historical_ticket",
+            "title": "Portal edge CDN latency above 800ms during regional failover",
+            "service": "customer-portal",
+            "score": 2,
+            "excerpt": "Escalated (22m): Escalated to Edge Network Engineering; origin shield re-enabled."
+          },
+          {
+            "id": "DOC-FILE-03",
+            "sourceType": "system_doc",
+            "title": "Document Conversion Pipeline Storage & Retention Policy — Staging Temporary Cache Allowlist",
+            "service": "file-processing-worker",
+            "score": 20.125,
+            "excerpt": "file-processing-worker stores intermediate PDF rendering artifacts in /var/tmp/cache. Staging environments permit automated low-risk pruning strictly inside the allowlisted /var/tmp/cache path for artifacts older than 24 hours, keeping filesystem utilization below 70% without interrupting active jobs."
+          },
+          {
+            "id": "DOC-DB-02",
+            "sourceType": "system_doc",
+            "title": "Orders PostgreSQL Cluster & PgBouncer Pool Architecture — Connection Pooling & Idle Session Policy",
+            "service": "orders-db",
+            "score": 5,
+            "excerpt": "orders-db operates with max_connections=200 fronted by pg_pooler. Application acquisition latency breaches SLO (>500ms) when pool utilization hits 100%. Standard diagnostics inspect pg_stat_activity for sessions in state 'idle' older than 30 minutes. Terminating production DB sessions is classified as HIGH_IMPACT because unthrottled client reconnect storms can amplify load; Incident Commander authorization is mandatory."
+          },
+          {
+            "id": "DOC-PAY-04",
+            "sourceType": "system_doc",
+            "title": "Payment Settlement Worker SLOs and Escalation Paths — Queue Lag & Downstream Gateway Timeouts",
+            "service": "payment-worker",
+            "score": 2.375,
+            "excerpt": "payment-worker processes asynchronous settlement and reconciliation jobs with an SLO target of queue lag < 500 messages. External processor TLS or rate-limit errors require escalation to Payment Platform SRE rather than automated restarts."
+          },
+          {
+            "id": "alt-1003-1",
+            "sourceType": "telemetry",
+            "title": "FilesystemDiskUsageHigh (Node Exporter)",
+            "service": "file-processing-worker",
+            "score": 1,
+            "excerpt": "93.4% — Disk partition /var/tmp reached 93.4% capacity"
+          },
+          {
+            "id": "alt-1003-2",
+            "sourceType": "telemetry",
+            "title": "TempCacheGrowthWarning (File Monitor)",
+            "service": "file-processing-worker",
+            "score": 1,
+            "excerpt": "+14.2 GB in 2h — Rapid accumulation of uncleaned temporary document rendering artifacts"
+          },
+          {
+            "id": "Disk Utilization (/var/tmp)",
+            "sourceType": "telemetry",
+            "title": "Disk Utilization (/var/tmp) threshold breach",
+            "service": "file-processing-worker",
+            "score": 1,
+            "excerpt": "Observed 93.4% (threshold < 80.0%)"
+          },
+          {
+            "id": "Cache Directory Size",
+            "sourceType": "telemetry",
+            "title": "Cache Directory Size threshold breach",
+            "service": "file-processing-worker",
+            "score": 1,
+            "excerpt": "Observed 14.2 GB (threshold < 5.0 GB)"
+          }
+        ],
+        "rootCause": "Rapid accumulation of uncleaned temporary PDF/document conversion artifacts in staging /var/tmp volume.",
+        "confidence": 0.86,
+        "confidenceBand": "High",
+        "evidenceFor": [
+          "Volume /var/tmp capacity measured at 93.4% utilization",
+          "Directory /var/tmp/cache size expanded by +14.2 GB over the preceding 2 hours",
+          "Storage inspection confirmed cached artifacts older than the 24-hour retention policy",
+          "Approved Runbook RB-DISK-03: Staging Worker Filesystem Storage Threshold & Cache Cleanup",
+          "Historical Ticket TKT-8712 (Resolved): Executed allowlisted staging cache prune on /var/tmp/cache (files >24h) under RB-DISK-03; disk fell to 45%.",
+          "Historical Ticket TKT-8790 (Resolved): Terminated verified idle connections older than 30 minutes per RB-DB-02 after Incident Commander sign-off; pool dropped from 100% to 68%.",
+          "System Doc DOC-FILE-03 (Staging Temporary Cache Allowlist): Document Conversion Pipeline Storage & Retention Policy"
+        ],
+        "evidenceAgainst": [
+          "File processing queue throughput remains healthy and has not stalled",
+          "Root filesystem / has 65% free headroom"
+        ],
+        "nextVerificationSteps": [
+          "Verify staging environment allowlist compliance for /var/tmp/cache",
+          "Simulate deletion of eligible temporary cache files older than 24 hours",
+          "Verify filesystem usage returns below 70%"
+        ],
+        "evidenceReferences": [
+          "Volume /var/tmp capacity measured at 93.4% utilization",
+          "Directory /var/tmp/cache size expanded by +14.2 GB over the preceding 2 hours",
+          "Storage inspection confirmed cached artifacts older than the 24-hour retention policy",
+          "Approved Runbook RB-DISK-03: Staging Worker Filesystem Storage Threshold & Cache Cleanup",
+          "Historical Ticket TKT-8712 (Resolved): Executed allowlisted staging cache prune on /var/tmp/cache (files >24h) under RB-DISK-03; disk fell to 45%.",
+          "Historical Ticket TKT-8790 (Resolved): Terminated verified idle connections older than 30 minutes per RB-DB-02 after Incident Commander sign-off; pool dropped from 100% to 68%.",
+          "System Doc DOC-FILE-03 (Staging Temporary Cache Allowlist): Document Conversion Pipeline Storage & Retention Policy"
+        ],
+        "action": "Prune expired temporary files from allowlisted /var/tmp/cache directory",
+        "actionScope": "Deletes only expired cached rendering artifacts older than 24 hours in allowlisted staging directory; zero production files or application code touched.",
+        "preconditions": [
+          "Verify affected environment is non-production (Staging or Dev)",
+          "Verify target directory resides strictly in allowlisted path `/var/tmp/cache`",
+          "Verify file retention policy: only files older than 24 hours eligible for pruning"
+        ],
+        "risk": "LOW_RISK",
+        "rationale": "Pruning verified temporary cache files in staging is reversible and restricted to allowlisted paths. Permitted for policy-governed execution.",
+        "expected": "Filesystem usage on `/var/tmp` falls below 60%, and temporary directory usage drops by at least 8 GB.",
+        "policy": "AUTO_EXECUTION_ALLOWED",
+        "requiredRoles": [
+          "L1 Operations Analyst",
+          "Incident Commander",
+          "Platform Administrator"
+        ],
+        "llmProvider": "none (Deterministic)",
+        "note": "Operational decision-support prototype. Evidence and remediation actions are grounded in local telemetry, historical tickets, system docs, and approved runbooks."
+      },
+      "approval": null,
+      "execution": {
+        "agent": "Execution Agent",
+        "executedAt": "2026-12-25T06:40:56.290Z",
+        "action": "Prune expired temporary files from allowlisted /var/tmp/cache directory",
+        "scriptId": "SCRIPT-DISK-PRUNE-03",
+        "scriptName": "prune_staging_tmp_cache.sh",
+        "target": "file-processing-worker",
+        "scope": "Deletes only expired cached rendering artifacts older than 24 hours in allowlisted staging directory; zero production files or application code touched.",
+        "mode": "SIMULATED",
+        "result": "SUCCESS",
+        "approverRole": "N/A (Auto-permitted by Policy)",
+        "beforeSnapshot": [
+          {
+            "name": "Disk Utilization (/var/tmp)",
+            "observed": "93.4%",
+            "threshold": "< 80.0%",
+            "time": "19:32:10",
+            "status": "BREACH"
+          },
+          {
+            "name": "Cache Directory Size",
+            "observed": "14.2 GB",
+            "threshold": "< 5.0 GB",
+            "time": "19:32:26",
+            "status": "BREACH"
+          }
+        ],
+        "detail": "Simulated operational execution completed via allowlisted script prune_staging_tmp_cache.sh (SCRIPT-DISK-PRUNE-03). State snapshot captured; no host, database, or external environment was altered."
+      },
+      "validation": {
+        "agent": "Validation Agent",
+        "checkedAt": "2026-12-25T06:40:56.290Z",
+        "passed": true,
+        "checks": [
+          {
+            "name": "Filesystem /var/tmp Utilization",
+            "target": "< 70.0%",
+            "before": "93.4%",
+            "after": "48.2%",
+            "result": "PASS"
+          },
+          {
+            "name": "Temporary Cache Directory Size",
+            "target": "< 6.0 GB",
+            "before": "14.2 GB",
+            "after": "2.1 GB",
+            "result": "PASS"
+          },
+          {
+            "name": "Batch Processing Queue Status",
+            "target": "Healthy",
+            "before": "Warning",
+            "after": "Healthy",
+            "result": "PASS"
+          }
+        ],
+        "summary": "All post-action recovery verification checks passed successfully against SLO criteria.",
+        "toolSummary": "Health verification PASSED (3 checks)."
+      },
+      "audit": [
+        {
+          "id": "e5deb2d1-1da9-4ff6-9168-a4249f97e562",
+          "timestamp": "2026-12-25T06:40:56.290Z",
+          "incidentId": "INC-1003",
+          "actor": "Orchestrator",
+          "category": "outcome",
+          "action": "INCIDENT_RESOLVED",
+          "detail": "Remediation and simulated validation completed successfully."
+        },
+        {
+          "id": "80aef309-0155-49dc-9aae-071d9b936f04",
+          "timestamp": "2026-12-25T06:40:56.290Z",
+          "incidentId": "INC-1003",
+          "actor": "Validation Agent",
+          "category": "outcome",
+          "action": "HEALTH_CHECK_PASSED",
+          "detail": "All post-action recovery verification checks passed successfully against SLO criteria."
+        },
+        {
+          "id": "8f9baefb-e456-4c7c-809b-e45fb5bedd90",
+          "timestamp": "2026-12-25T06:40:56.290Z",
+          "incidentId": "INC-1003",
+          "actor": "Validation Agent",
+          "category": "tool_call",
+          "action": "TOOL_CALL:monitoring.verifyHealthChecks",
+          "detail": "Health verification PASSED (3 checks). [mode=READ_ONLY, duration=1ms]",
+          "metadata": {
+            "tool": "monitoring.verifyHealthChecks",
+            "status": "SUCCESS",
+            "mode": "READ_ONLY"
+          }
+        },
+        {
+          "id": "6becef03-f104-4abf-927a-eb120f77c578",
+          "timestamp": "2026-12-25T06:40:56.290Z",
+          "incidentId": "INC-1003",
+          "actor": "Execution Agent",
+          "category": "outcome",
+          "action": "ACTION_EXECUTED",
+          "detail": "Simulated operational execution completed via allowlisted script prune_staging_tmp_cache.sh (SCRIPT-DISK-PRUNE-03). State snapshot captured; no host, database, or external environment was altered."
+        },
+        {
+          "id": "1ee14944-6868-4781-969e-04d00f7f5a4b",
+          "timestamp": "2026-12-25T06:40:56.290Z",
+          "incidentId": "INC-1003",
+          "actor": "Execution Agent",
+          "category": "tool_call",
+          "action": "TOOL_CALL:automation.runSafeScript",
+          "detail": "Executed prune_staging_tmp_cache.sh in SIMULATED mode. [mode=SIMULATED, duration=1ms]",
+          "metadata": {
+            "tool": "automation.runSafeScript",
+            "status": "SUCCESS",
+            "mode": "SIMULATED"
+          }
+        },
+        {
+          "id": "52a1b939-2214-4638-9a7c-542f7cd63c30",
+          "timestamp": "2026-12-25T06:40:56.290Z",
+          "incidentId": "INC-1003",
+          "actor": "Risk & Policy Gate Agent",
+          "category": "decision",
+          "action": "RISK_CLASSIFIED",
+          "detail": "Action classified as LOW_RISK (AUTO_EXECUTION_ALLOWED) for Staging."
+        },
+        {
+          "id": "b1961f06-8d59-48b4-9bc1-72ade50dc96e",
+          "timestamp": "2026-12-25T06:40:56.289Z",
+          "incidentId": "INC-1003",
+          "actor": "Root Cause Analysis Agent",
+          "category": "decision",
+          "action": "ROOT_CAUSE_GENERATED",
+          "detail": "Rapid accumulation of uncleaned temporary PDF/document conversion artifacts in staging /var/tmp volume."
+        },
+        {
+          "id": "b23134fb-37ce-4e82-add6-ee46a9d01560",
+          "timestamp": "2026-12-25T06:40:56.289Z",
+          "incidentId": "INC-1003",
+          "actor": "Knowledge Retrieval Agent",
+          "category": "evidence",
+          "action": "RUNBOOK_RETRIEVED",
+          "detail": "Matched runbook RB-DISK-03 v1.8.0 + 3 ticket(s) + 3 system doc(s)."
+        },
+        {
+          "id": "91d1b04f-46ef-46bd-b868-bbc5fdbd9eaa",
+          "timestamp": "2026-12-25T06:40:56.289Z",
+          "incidentId": "INC-1003",
+          "actor": "Knowledge Retrieval Agent",
+          "category": "tool_call",
+          "action": "TOOL_CALL:knowledge.searchCorpus",
+          "detail": "Grounded in RB-DISK-03, 3 historical ticket(s), 3 system doc(s), and 6 telemetry signal(s). [mode=READ_ONLY, duration=1ms]",
+          "metadata": {
+            "tool": "knowledge.searchCorpus",
+            "status": "SUCCESS",
+            "mode": "READ_ONLY"
+          }
+        },
+        {
+          "id": "ee6036ef-ee15-4491-a942-ab743c5f315f",
+          "timestamp": "2026-12-25T06:40:56.289Z",
+          "incidentId": "INC-1003",
+          "actor": "Log Analysis Agent",
+          "category": "evidence",
+          "action": "LOGS_ANALYZED",
+          "detail": "4 telemetry log lines reviewed."
+        },
+        {
+          "id": "36e88a4f-9681-4df1-963c-65551504ec5b",
+          "timestamp": "2026-12-25T06:40:56.289Z",
+          "incidentId": "INC-1003",
+          "actor": "Log Analysis Agent",
+          "category": "tool_call",
+          "action": "TOOL_CALL:monitoring.queryTelemetry",
+          "detail": "Scanned 4 logs (0 ERROR, 2 WARN). [mode=READ_ONLY, duration=1ms]",
+          "metadata": {
+            "tool": "monitoring.queryTelemetry",
+            "status": "SUCCESS",
+            "mode": "READ_ONLY"
+          }
+        },
+        {
+          "id": "532c3215-b8b4-464c-920c-8d3955e1d62e",
+          "timestamp": "2026-12-25T06:40:56.289Z",
+          "incidentId": "INC-1003",
+          "actor": "Alert Correlation Agent",
+          "category": "evidence",
+          "action": "ALERTS_CORRELATED",
+          "detail": "2 alert events grouped."
+        },
+        {
+          "id": "a03814bc-f65c-467c-8189-d364ee997329",
+          "timestamp": "2026-12-25T06:40:56.289Z",
+          "incidentId": "INC-1003",
+          "actor": "Alert Correlation Agent",
+          "category": "tool_call",
+          "action": "TOOL_CALL:ticketing.syncAndLookup",
+          "detail": "2 alert/ticket signal(s) correlated. [mode=READ_ONLY, duration=1ms]",
+          "metadata": {
+            "tool": "ticketing.syncAndLookup",
+            "status": "SUCCESS",
+            "mode": "READ_ONLY"
+          }
+        },
+        {
+          "id": "21f9b4a5-da0a-4245-8011-14a70322329f",
+          "timestamp": "2026-12-25T06:40:56.289Z",
+          "incidentId": "INC-1003",
+          "actor": "Orchestrator",
+          "category": "lifecycle",
+          "action": "INVESTIGATION_STARTED",
+          "detail": "Incident triage workflow initiated."
+        }
+      ],
+      "toolCalls": [
+        {
+          "id": "8f6fbf62-4a2b-4114-8b8f-00e5865b76ce",
+          "timestamp": "2026-12-25T06:40:56.289Z",
+          "tool": "ticketing.syncAndLookup",
+          "category": "ticketing",
+          "accessLevel": "READ_ONLY",
+          "mode": "READ_ONLY",
+          "callerAgent": "Alert Correlation Agent",
+          "params": {
+            "incidentId": "INC-1003",
+            "service": "file-processing-worker"
+          },
+          "status": "SUCCESS",
+          "durationMs": 1,
+          "outputSummary": "2 alert/ticket signal(s) correlated."
+        },
+        {
+          "id": "df2d0cd7-5ec8-4298-a9fc-c72208953310",
+          "timestamp": "2026-12-25T06:40:56.289Z",
+          "tool": "monitoring.queryTelemetry",
+          "category": "monitoring",
+          "accessLevel": "READ_ONLY",
+          "mode": "READ_ONLY",
+          "callerAgent": "Log Analysis Agent",
+          "params": {
+            "service": "file-processing-worker",
+            "host": "worker-02"
+          },
+          "status": "SUCCESS",
+          "durationMs": 1,
+          "outputSummary": "Scanned 4 logs (0 ERROR, 2 WARN)."
+        },
+        {
+          "id": "477ec0bc-0300-45e6-951b-75d293d51ef3",
+          "timestamp": "2026-12-25T06:40:56.289Z",
+          "tool": "knowledge.searchCorpus",
+          "category": "knowledge_base",
+          "accessLevel": "READ_ONLY",
+          "mode": "READ_ONLY",
+          "callerAgent": "Knowledge Retrieval Agent",
+          "params": {
+            "service": "file-processing-worker"
+          },
+          "status": "SUCCESS",
+          "durationMs": 1,
+          "outputSummary": "Grounded in RB-DISK-03, 3 historical ticket(s), 3 system doc(s), and 6 telemetry signal(s)."
+        },
+        {
+          "id": "8822513f-a42b-495a-b2da-516ca8bf908d",
+          "timestamp": "2026-12-25T06:40:56.290Z",
+          "tool": "automation.runSafeScript",
+          "category": "safe_automation",
+          "accessLevel": "GOVERNED_SIMULATED",
+          "mode": "SIMULATED",
+          "callerAgent": "Execution Agent",
+          "params": {
+            "script": "prune_staging_tmp_cache.sh",
+            "target": "file-processing-worker"
+          },
+          "status": "SUCCESS",
+          "durationMs": 1,
+          "outputSummary": "Executed prune_staging_tmp_cache.sh in SIMULATED mode."
+        },
+        {
+          "id": "048dbbc9-69b4-4e7a-8fac-a10236ce9f2e",
+          "timestamp": "2026-12-25T06:40:56.290Z",
+          "tool": "monitoring.verifyHealthChecks",
+          "category": "monitoring",
+          "accessLevel": "READ_ONLY",
+          "mode": "READ_ONLY",
+          "callerAgent": "Validation Agent",
+          "params": {
+            "service": "file-processing-worker"
+          },
+          "status": "SUCCESS",
+          "durationMs": 1,
+          "outputSummary": "Health verification PASSED (3 checks)."
+        }
+      ],
+      "documentation": {
+        "agent": "Incident Documentation Agent",
+        "generatedAt": "2026-12-25T06:40:56.290Z",
+        "incidentId": "INC-1003",
+        "title": "file-processing-worker filesystem /var/tmp usage above 90% (Staging)",
+        "service": "file-processing-worker",
+        "environment": "Staging",
+        "severity": "SEV-3",
+        "status": "Resolved",
+        "evidence": {
+          "correlatedAlerts": 2,
+          "logLinesAnalyzed": 4,
+          "ragCitationsCount": 12,
+          "citations": [
+            {
+              "id": "RB-DISK-03",
+              "sourceType": "runbook",
+              "title": "Staging Worker Filesystem Storage Threshold & Cache Cleanup",
+              "service": "file-processing-worker",
+              "score": 36.036,
+              "excerpt": "v1.8.0 — Prune expired temporary files from allowlisted /var/tmp/cache directory"
+            },
+            {
+              "id": "RB-APP-01",
+              "sourceType": "runbook",
+              "title": "Application Worker CPU Saturation & HTTP 5xx Response Triage",
+              "service": "checkout-api",
+              "score": 7.375,
+              "excerpt": "v2.4.0 — Perform graceful restart of saturated invoice-worker process instance"
+            },
+            {
+              "id": "TKT-8712",
+              "sourceType": "historical_ticket",
+              "title": "Staging /var/tmp disk usage crossed 92% due to retained PDF rendering artifacts",
+              "service": "file-processing-worker",
+              "score": 19.389,
+              "excerpt": "Resolved (6m): Executed allowlisted staging cache prune on /var/tmp/cache (files >24h) under RB-DISK-03; disk fell to 45%."
+            },
+            {
+              "id": "TKT-8790",
+              "sourceType": "historical_ticket",
+              "title": "PostgreSQL max_connections saturated by leaked idle sessions from orders-api",
+              "service": "orders-db",
+              "score": 3,
+              "excerpt": "Resolved (19m): Terminated verified idle connections older than 30 minutes per RB-DB-02 after Incident Commander sign-off; pool dropped from 100% to 68%."
+            },
+            {
+              "id": "TKT-8510",
+              "sourceType": "historical_ticket",
+              "title": "Portal edge CDN latency above 800ms during regional failover",
+              "service": "customer-portal",
+              "score": 2,
+              "excerpt": "Escalated (22m): Escalated to Edge Network Engineering; origin shield re-enabled."
+            },
+            {
+              "id": "DOC-FILE-03",
+              "sourceType": "system_doc",
+              "title": "Document Conversion Pipeline Storage & Retention Policy — Staging Temporary Cache Allowlist",
+              "service": "file-processing-worker",
+              "score": 20.125,
+              "excerpt": "file-processing-worker stores intermediate PDF rendering artifacts in /var/tmp/cache. Staging environments permit automated low-risk pruning strictly inside the allowlisted /var/tmp/cache path for artifacts older than 24 hours, keeping filesystem utilization below 70% without interrupting active jobs."
+            },
+            {
+              "id": "DOC-DB-02",
+              "sourceType": "system_doc",
+              "title": "Orders PostgreSQL Cluster & PgBouncer Pool Architecture — Connection Pooling & Idle Session Policy",
+              "service": "orders-db",
+              "score": 5,
+              "excerpt": "orders-db operates with max_connections=200 fronted by pg_pooler. Application acquisition latency breaches SLO (>500ms) when pool utilization hits 100%. Standard diagnostics inspect pg_stat_activity for sessions in state 'idle' older than 30 minutes. Terminating production DB sessions is classified as HIGH_IMPACT because unthrottled client reconnect storms can amplify load; Incident Commander authorization is mandatory."
+            },
+            {
+              "id": "DOC-PAY-04",
+              "sourceType": "system_doc",
+              "title": "Payment Settlement Worker SLOs and Escalation Paths — Queue Lag & Downstream Gateway Timeouts",
+              "service": "payment-worker",
+              "score": 2.375,
+              "excerpt": "payment-worker processes asynchronous settlement and reconciliation jobs with an SLO target of queue lag < 500 messages. External processor TLS or rate-limit errors require escalation to Payment Platform SRE rather than automated restarts."
+            },
+            {
+              "id": "alt-1003-1",
+              "sourceType": "telemetry",
+              "title": "FilesystemDiskUsageHigh (Node Exporter)",
+              "service": "file-processing-worker",
+              "score": 1,
+              "excerpt": "93.4% — Disk partition /var/tmp reached 93.4% capacity"
+            },
+            {
+              "id": "alt-1003-2",
+              "sourceType": "telemetry",
+              "title": "TempCacheGrowthWarning (File Monitor)",
+              "service": "file-processing-worker",
+              "score": 1,
+              "excerpt": "+14.2 GB in 2h — Rapid accumulation of uncleaned temporary document rendering artifacts"
+            },
+            {
+              "id": "Disk Utilization (/var/tmp)",
+              "sourceType": "telemetry",
+              "title": "Disk Utilization (/var/tmp) threshold breach",
+              "service": "file-processing-worker",
+              "score": 1,
+              "excerpt": "Observed 93.4% (threshold < 80.0%)"
+            },
+            {
+              "id": "Cache Directory Size",
+              "sourceType": "telemetry",
+              "title": "Cache Directory Size threshold breach",
+              "service": "file-processing-worker",
+              "score": 1,
+              "excerpt": "Observed 14.2 GB (threshold < 5.0 GB)"
+            }
+          ]
+        },
+        "decision": {
+          "rootCause": "Rapid accumulation of uncleaned temporary PDF/document conversion artifacts in staging /var/tmp volume.",
+          "confidence": 0.86,
+          "confidenceBand": "High",
+          "plannedAction": "Prune expired temporary files from allowlisted /var/tmp/cache directory",
+          "riskTier": "LOW_RISK",
+          "policyRule": "AUTO_EXECUTION_ALLOWED",
+          "rationale": "Pruning verified temporary cache files in staging is reversible and restricted to allowlisted paths. Permitted for policy-governed execution."
+        },
+        "toolCalls": [
+          {
+            "id": "8f6fbf62-4a2b-4114-8b8f-00e5865b76ce",
+            "tool": "ticketing.syncAndLookup",
+            "mode": "READ_ONLY",
+            "callerAgent": "Alert Correlation Agent",
+            "status": "SUCCESS",
+            "durationMs": 1,
+            "outputSummary": "2 alert/ticket signal(s) correlated."
+          },
+          {
+            "id": "df2d0cd7-5ec8-4298-a9fc-c72208953310",
+            "tool": "monitoring.queryTelemetry",
+            "mode": "READ_ONLY",
+            "callerAgent": "Log Analysis Agent",
+            "status": "SUCCESS",
+            "durationMs": 1,
+            "outputSummary": "Scanned 4 logs (0 ERROR, 2 WARN)."
+          },
+          {
+            "id": "477ec0bc-0300-45e6-951b-75d293d51ef3",
+            "tool": "knowledge.searchCorpus",
+            "mode": "READ_ONLY",
+            "callerAgent": "Knowledge Retrieval Agent",
+            "status": "SUCCESS",
+            "durationMs": 1,
+            "outputSummary": "Grounded in RB-DISK-03, 3 historical ticket(s), 3 system doc(s), and 6 telemetry signal(s)."
+          },
+          {
+            "id": "8822513f-a42b-495a-b2da-516ca8bf908d",
+            "tool": "automation.runSafeScript",
+            "mode": "SIMULATED",
+            "callerAgent": "Execution Agent",
+            "status": "SUCCESS",
+            "durationMs": 1,
+            "outputSummary": "Executed prune_staging_tmp_cache.sh in SIMULATED mode."
+          },
+          {
+            "id": "048dbbc9-69b4-4e7a-8fac-a10236ce9f2e",
+            "tool": "monitoring.verifyHealthChecks",
+            "mode": "READ_ONLY",
+            "callerAgent": "Validation Agent",
+            "status": "SUCCESS",
+            "durationMs": 1,
+            "outputSummary": "Health verification PASSED (3 checks)."
+          }
+        ],
+        "approval": {
+          "required": false,
+          "status": "N/A"
+        },
+        "outcome": {
+          "execution": {
+            "action": "Prune expired temporary files from allowlisted /var/tmp/cache directory",
+            "mode": "SIMULATED",
+            "result": "SUCCESS",
+            "rollback": null
+          },
+          "validation": {
+            "passed": true,
+            "summary": "All post-action recovery verification checks passed successfully against SLO criteria."
+          },
+          "auditEntriesCount": 14
+        },
+        "markdown": "# Auditable Incident Summary — INC-1003\n**Title:** file-processing-worker filesystem /var/tmp usage above 90% (Staging)\n**Service / Env:** file-processing-worker (Staging) | **Severity:** SEV-3 | **Status:** Resolved\n\n## 1. Evidence & Grounded Retrieval (12 citations)\n- Correlated Alerts: 2 | Logs Analyzed: 4\n- [runbook] **RB-DISK-03**: Staging Worker Filesystem Storage Threshold & Cache Cleanup\n- [runbook] **RB-APP-01**: Application Worker CPU Saturation & HTTP 5xx Response Triage\n- [historical_ticket] **TKT-8712**: Staging /var/tmp disk usage crossed 92% due to retained PDF rendering artifacts\n- [historical_ticket] **TKT-8790**: PostgreSQL max_connections saturated by leaked idle sessions from orders-api\n- [historical_ticket] **TKT-8510**: Portal edge CDN latency above 800ms during regional failover\n- [system_doc] **DOC-FILE-03**: Document Conversion Pipeline Storage & Retention Policy — Staging Temporary Cache Allowlist\n\n## 2. Root Cause & Policy Decision\n- **Hypothesis (86%):** Rapid accumulation of uncleaned temporary PDF/document conversion artifacts in staging /var/tmp volume.\n- **Planned Action:** Prune expired temporary files from allowlisted /var/tmp/cache directory\n- **Risk / Policy:** LOW_RISK (AUTO_EXECUTION_ALLOWED)\n\n## 3. Tool Calls (5)\n- `ticketing.syncAndLookup` (READ_ONLY, SUCCESS) by Alert Correlation Agent: 2 alert/ticket signal(s) correlated.\n- `monitoring.queryTelemetry` (READ_ONLY, SUCCESS) by Log Analysis Agent: Scanned 4 logs (0 ERROR, 2 WARN).\n- `knowledge.searchCorpus` (READ_ONLY, SUCCESS) by Knowledge Retrieval Agent: Grounded in RB-DISK-03, 3 historical ticket(s), 3 system doc(s), and 6 telemetry signal(s).\n- `automation.runSafeScript` (SIMULATED, SUCCESS) by Execution Agent: Executed prune_staging_tmp_cache.sh in SIMULATED mode.\n- `monitoring.verifyHealthChecks` (READ_ONLY, SUCCESS) by Validation Agent: Health verification PASSED (3 checks).\n\n## 4. Approval & Outcome\n- **Approval:** Not required / pending\n- **Execution:** Prune expired temporary files from allowlisted /var/tmp/cache directory [SIMULATED]\n- **Validation:** PASSED — All post-action recovery verification checks passed successfully against SLO criteria.\n- **Rollback:** None"
+      }
+    }
+  ],
+  "audit": [
+    {
+      "id": "e5deb2d1-1da9-4ff6-9168-a4249f97e562",
+      "timestamp": "2026-12-25T06:40:56.290Z",
+      "incidentId": "INC-1003",
+      "actor": "Orchestrator",
+      "category": "outcome",
+      "action": "INCIDENT_RESOLVED",
+      "detail": "Remediation and simulated validation completed successfully."
+    },
+    {
+      "id": "80aef309-0155-49dc-9aae-071d9b936f04",
+      "timestamp": "2026-12-25T06:40:56.290Z",
+      "incidentId": "INC-1003",
+      "actor": "Validation Agent",
+      "category": "outcome",
+      "action": "HEALTH_CHECK_PASSED",
+      "detail": "All post-action recovery verification checks passed successfully against SLO criteria."
+    },
+    {
+      "id": "8f9baefb-e456-4c7c-809b-e45fb5bedd90",
+      "timestamp": "2026-12-25T06:40:56.290Z",
+      "incidentId": "INC-1003",
+      "actor": "Validation Agent",
+      "category": "tool_call",
+      "action": "TOOL_CALL:monitoring.verifyHealthChecks",
+      "detail": "Health verification PASSED (3 checks). [mode=READ_ONLY, duration=1ms]",
+      "metadata": {
+        "tool": "monitoring.verifyHealthChecks",
+        "status": "SUCCESS",
+        "mode": "READ_ONLY"
+      }
+    },
+    {
+      "id": "6becef03-f104-4abf-927a-eb120f77c578",
+      "timestamp": "2026-12-25T06:40:56.290Z",
+      "incidentId": "INC-1003",
+      "actor": "Execution Agent",
+      "category": "outcome",
+      "action": "ACTION_EXECUTED",
+      "detail": "Simulated operational execution completed via allowlisted script prune_staging_tmp_cache.sh (SCRIPT-DISK-PRUNE-03). State snapshot captured; no host, database, or external environment was altered."
+    },
+    {
+      "id": "1ee14944-6868-4781-969e-04d00f7f5a4b",
+      "timestamp": "2026-12-25T06:40:56.290Z",
+      "incidentId": "INC-1003",
+      "actor": "Execution Agent",
+      "category": "tool_call",
+      "action": "TOOL_CALL:automation.runSafeScript",
+      "detail": "Executed prune_staging_tmp_cache.sh in SIMULATED mode. [mode=SIMULATED, duration=1ms]",
+      "metadata": {
+        "tool": "automation.runSafeScript",
+        "status": "SUCCESS",
+        "mode": "SIMULATED"
+      }
+    },
+    {
+      "id": "52a1b939-2214-4638-9a7c-542f7cd63c30",
+      "timestamp": "2026-12-25T06:40:56.290Z",
+      "incidentId": "INC-1003",
+      "actor": "Risk & Policy Gate Agent",
+      "category": "decision",
+      "action": "RISK_CLASSIFIED",
+      "detail": "Action classified as LOW_RISK (AUTO_EXECUTION_ALLOWED) for Staging."
+    },
+    {
+      "id": "b1961f06-8d59-48b4-9bc1-72ade50dc96e",
+      "timestamp": "2026-12-25T06:40:56.289Z",
+      "incidentId": "INC-1003",
+      "actor": "Root Cause Analysis Agent",
+      "category": "decision",
+      "action": "ROOT_CAUSE_GENERATED",
+      "detail": "Rapid accumulation of uncleaned temporary PDF/document conversion artifacts in staging /var/tmp volume."
+    },
+    {
+      "id": "b23134fb-37ce-4e82-add6-ee46a9d01560",
+      "timestamp": "2026-12-25T06:40:56.289Z",
+      "incidentId": "INC-1003",
+      "actor": "Knowledge Retrieval Agent",
+      "category": "evidence",
+      "action": "RUNBOOK_RETRIEVED",
+      "detail": "Matched runbook RB-DISK-03 v1.8.0 + 3 ticket(s) + 3 system doc(s)."
+    },
+    {
+      "id": "91d1b04f-46ef-46bd-b868-bbc5fdbd9eaa",
+      "timestamp": "2026-12-25T06:40:56.289Z",
+      "incidentId": "INC-1003",
+      "actor": "Knowledge Retrieval Agent",
+      "category": "tool_call",
+      "action": "TOOL_CALL:knowledge.searchCorpus",
+      "detail": "Grounded in RB-DISK-03, 3 historical ticket(s), 3 system doc(s), and 6 telemetry signal(s). [mode=READ_ONLY, duration=1ms]",
+      "metadata": {
+        "tool": "knowledge.searchCorpus",
+        "status": "SUCCESS",
+        "mode": "READ_ONLY"
+      }
+    },
+    {
+      "id": "ee6036ef-ee15-4491-a942-ab743c5f315f",
+      "timestamp": "2026-12-25T06:40:56.289Z",
+      "incidentId": "INC-1003",
+      "actor": "Log Analysis Agent",
+      "category": "evidence",
+      "action": "LOGS_ANALYZED",
+      "detail": "4 telemetry log lines reviewed."
+    },
+    {
+      "id": "36e88a4f-9681-4df1-963c-65551504ec5b",
+      "timestamp": "2026-12-25T06:40:56.289Z",
+      "incidentId": "INC-1003",
+      "actor": "Log Analysis Agent",
+      "category": "tool_call",
+      "action": "TOOL_CALL:monitoring.queryTelemetry",
+      "detail": "Scanned 4 logs (0 ERROR, 2 WARN). [mode=READ_ONLY, duration=1ms]",
+      "metadata": {
+        "tool": "monitoring.queryTelemetry",
+        "status": "SUCCESS",
+        "mode": "READ_ONLY"
+      }
+    },
+    {
+      "id": "532c3215-b8b4-464c-920c-8d3955e1d62e",
+      "timestamp": "2026-12-25T06:40:56.289Z",
+      "incidentId": "INC-1003",
+      "actor": "Alert Correlation Agent",
+      "category": "evidence",
+      "action": "ALERTS_CORRELATED",
+      "detail": "2 alert events grouped."
+    },
+    {
+      "id": "a03814bc-f65c-467c-8189-d364ee997329",
+      "timestamp": "2026-12-25T06:40:56.289Z",
+      "incidentId": "INC-1003",
+      "actor": "Alert Correlation Agent",
+      "category": "tool_call",
+      "action": "TOOL_CALL:ticketing.syncAndLookup",
+      "detail": "2 alert/ticket signal(s) correlated. [mode=READ_ONLY, duration=1ms]",
+      "metadata": {
+        "tool": "ticketing.syncAndLookup",
+        "status": "SUCCESS",
+        "mode": "READ_ONLY"
+      }
+    },
+    {
+      "id": "21f9b4a5-da0a-4245-8011-14a70322329f",
+      "timestamp": "2026-12-25T06:40:56.289Z",
+      "incidentId": "INC-1003",
+      "actor": "Orchestrator",
+      "category": "lifecycle",
+      "action": "INVESTIGATION_STARTED",
+      "detail": "Incident triage workflow initiated."
+    }
+  ]
+}

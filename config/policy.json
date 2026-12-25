@@ -1,0 +1,75 @@
+{
+  "version": "2.0.0",
+  "name": "OpsPilot Enterprise Remediation Policy",
+  "description": "NOC governance, role-based approval gates, and environment boundary rules",
+  "environments": {
+    "Production": {
+      "autoRemediateAllowed": false,
+      "requireApprovalForHighRisk": true,
+      "allowedApproverRoles": ["Incident Commander", "Platform Administrator"],
+      "maxLowRiskActionsPerHour": 5
+    },
+    "Staging": {
+      "autoRemediateAllowed": true,
+      "requireApprovalForHighRisk": false,
+      "allowedApproverRoles": ["L1 Operations Analyst", "Incident Commander", "Platform Administrator"],
+      "maxLowRiskActionsPerHour": 20
+    },
+    "Development": {
+      "autoRemediateAllowed": true,
+      "requireApprovalForHighRisk": false,
+      "allowedApproverRoles": ["L1 Operations Analyst", "Incident Commander", "Platform Administrator"],
+      "maxLowRiskActionsPerHour": 50
+    }
+  },
+  "riskTiers": {
+    "READ_ONLY": {
+      "level": "INFO",
+      "humanApprovalRequired": false,
+      "policyRule": "AUTO_ANALYSIS_ALLOWED",
+      "description": "Read-only inspection of telemetry, logs, metric endpoints, and runbooks."
+    },
+    "LOW_RISK": {
+      "level": "LOW",
+      "humanApprovalRequired": false,
+      "policyRule": "AUTO_EXECUTION_ALLOWED",
+      "description": "Pre-approved, reversible, bounded actions within non-production environments or strict allowlists."
+    },
+    "HIGH_IMPACT": {
+      "level": "HIGH",
+      "humanApprovalRequired": true,
+      "policyRule": "HUMAN_APPROVAL_REQUIRED",
+      "description": "State-altering actions in production, service restarts, session termination, or traffic redirection."
+    }
+  },
+  "actionRules": [
+    {
+      "id": "RULE-RESTART-PROD",
+      "pattern": "restart.*worker|process|container|service",
+      "environments": ["Production"],
+      "risk": "HIGH_IMPACT",
+      "policy": "HUMAN_APPROVAL_REQUIRED",
+      "requiredRole": ["Incident Commander", "Platform Administrator"],
+      "rationale": "Restarting a production service can disrupt in-flight customer transactions or cause transient failover errors. Explicit sign-off from an Incident Commander is required."
+    },
+    {
+      "id": "RULE-DB-TERMINATE-PROD",
+      "pattern": "terminate.*session|close.*connection",
+      "environments": ["Production"],
+      "risk": "HIGH_IMPACT",
+      "policy": "HUMAN_APPROVAL_REQUIRED",
+      "requiredRole": ["Incident Commander", "Platform Administrator"],
+      "rationale": "Terminating database connections in production can cause client reconnection storms or cascade latency. Requires Incident Commander approval."
+    },
+    {
+      "id": "RULE-PRUNE-CACHE-STAGING",
+      "pattern": "prune.*cache|clean.*temporary|delete.*tmp",
+      "environments": ["Staging", "Development"],
+      "allowlistedPaths": ["/var/tmp/cache"],
+      "risk": "LOW_RISK",
+      "policy": "AUTO_EXECUTION_ALLOWED",
+      "requiredRole": ["L1 Operations Analyst", "Incident Commander", "Platform Administrator"],
+      "rationale": "Pruning verified temporary cache files in staging is reversible and restricted to allowlisted paths. Permitted for policy-governed execution."
+    }
+  ]
+}

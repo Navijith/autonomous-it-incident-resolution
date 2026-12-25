@@ -1,0 +1,8 @@
+{
+  "name": "autonomous-it-incident-resolution",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Safe, simulated multi-agent IT incident resolution MVP for the REVA RIO project",
+  "scripts": { "start": "node server.js", "test": "node --test" },
+  "engines": { "node": ">=18" }
+}

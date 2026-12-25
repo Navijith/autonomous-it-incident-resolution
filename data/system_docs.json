@@ -1,0 +1,42 @@
+[
+  {
+    "id": "DOC-CHK-01",
+    "service": "checkout-api",
+    "title": "Checkout API & Invoice Worker Topology and Failure Modes",
+    "section": "Worker Pool & Poison-Pill Handling",
+    "owner": "Checkout SRE Team",
+    "content": "checkout-api delegates asynchronous order invoicing to invoice-worker pods over topic orders.invoicing. When a malformed payload causes an unhandled retry loop, container CPU reaches >95%, starving the shared host and causing Kong gateway /health/checkout probes to return HTTP 503. Safe recovery requires verifying >=2 healthy replicas remain behind the load balancer before restarting the saturated container under Incident Commander approval."
+  },
+  {
+    "id": "DOC-DB-02",
+    "service": "orders-db",
+    "title": "Orders PostgreSQL Cluster & PgBouncer Pool Architecture",
+    "section": "Connection Pooling & Idle Session Policy",
+    "owner": "Database Engineering Team",
+    "content": "orders-db operates with max_connections=200 fronted by pg_pooler. Application acquisition latency breaches SLO (>500ms) when pool utilization hits 100%. Standard diagnostics inspect pg_stat_activity for sessions in state 'idle' older than 30 minutes. Terminating production DB sessions is classified as HIGH_IMPACT because unthrottled client reconnect storms can amplify load; Incident Commander authorization is mandatory."
+  },
+  {
+    "id": "DOC-FILE-03",
+    "service": "file-processing-worker",
+    "title": "Document Conversion Pipeline Storage & Retention Policy",
+    "section": "Staging Temporary Cache Allowlist",
+    "owner": "Document Platform Team",
+    "content": "file-processing-worker stores intermediate PDF rendering artifacts in /var/tmp/cache. Staging environments permit automated low-risk pruning strictly inside the allowlisted /var/tmp/cache path for artifacts older than 24 hours, keeping filesystem utilization below 70% without interrupting active jobs."
+  },
+  {
+    "id": "DOC-PAY-04",
+    "service": "payment-worker",
+    "title": "Payment Settlement Worker SLOs and Escalation Paths",
+    "section": "Queue Lag & Downstream Gateway Timeouts",
+    "owner": "Payment Platform Team",
+    "content": "payment-worker processes asynchronous settlement and reconciliation jobs with an SLO target of queue lag < 500 messages. External processor TLS or rate-limit errors require escalation to Payment Platform SRE rather than automated restarts."
+  },
+  {
+    "id": "DOC-EDGE-05",
+    "service": "customer-portal",
+    "title": "Customer Portal Edge CDN & Latency Diagnostics",
+    "section": "Edge POP Latency & Origin Health",
+    "owner": "Web Experience Team",
+    "content": "customer-portal depends on checkout-api and an edge CDN layer with a Time To Interactive SLO of < 1.2s. Edge latency spikes without matching origin errors require manual escalation to Edge Network Engineering."
+  }
+]

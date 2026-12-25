@@ -1,0 +1,11 @@
+node_modules/
+.DS_Store
+*.log
+*.tmp
+*.bak
+.env
+ANTIGRAVITY_PROMPT.md
+RIO_Project_Progress_Report.docx
+docs/reports/*_Final.*
+docs/reports/*_Navijith_JR.*
+~$*

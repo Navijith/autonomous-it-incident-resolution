@@ -1,0 +1,72 @@
+[
+  {
+    "id": "TKT-8841",
+    "service": "checkout-api",
+    "environment": "Production",
+    "severity": "SEV-1",
+    "resolvedAt": "2026-10-19T14:32:00.000Z",
+    "title": "invoice-worker CPU pinned at 98% on poison-pill message causing 503 gateway spikes",
+    "symptoms": ["CPU > 95%", "HTTP 503", "orders.invoicing queue lag", "infinite retry loop"],
+    "rootCause": "Malformed invoice payload triggered uncaught exception loop inside invoice-worker consumer without dead-letter backoff.",
+    "resolution": "Quarantined poison-pill message ID and performed graceful container restart of invoice-worker under Incident Commander approval (RB-APP-01).",
+    "runbookId": "RB-APP-01",
+    "outcome": "Resolved",
+    "durationMinutes": 14
+  },
+  {
+    "id": "TKT-8790",
+    "service": "orders-db",
+    "environment": "Production",
+    "severity": "SEV-2",
+    "resolvedAt": "2026-10-04T09:18:00.000Z",
+    "title": "PostgreSQL max_connections saturated by leaked idle sessions from orders-api",
+    "symptoms": ["pool utilization 100%", "connection acquisition timeout", "idle sessions > 30m"],
+    "rootCause": "Client pod recycle left 42 unclosed idle database connections in pg_stat_activity.",
+    "resolution": "Terminated verified idle connections older than 30 minutes per RB-DB-02 after Incident Commander sign-off; pool dropped from 100% to 68%.",
+    "runbookId": "RB-DB-02",
+    "outcome": "Resolved",
+    "durationMinutes": 19
+  },
+  {
+    "id": "TKT-8712",
+    "service": "file-processing-worker",
+    "environment": "Staging",
+    "severity": "SEV-3",
+    "resolvedAt": "2026-10-28T16:45:00.000Z",
+    "title": "Staging /var/tmp disk usage crossed 92% due to retained PDF rendering artifacts",
+    "symptoms": ["disk usage > 90%", "/var/tmp/cache growth", "staging batch warning"],
+    "rootCause": "Nightly cleanup cron skipped staging worker-02 after transient mount lock, accumulating 12GB of >24h artifacts.",
+    "resolution": "Executed allowlisted staging cache prune on /var/tmp/cache (files >24h) under RB-DISK-03; disk fell to 45%.",
+    "runbookId": "RB-DISK-03",
+    "outcome": "Resolved",
+    "durationMinutes": 6
+  },
+  {
+    "id": "TKT-8655",
+    "service": "payment-worker",
+    "environment": "Production",
+    "severity": "SEV-2",
+    "resolvedAt": "2026-09-21T11:10:00.000Z",
+    "title": "Payment settlement queue lag exceeded 2,000 messages after gateway TLS handshake timeout",
+    "symptoms": ["queue lag", "payment-worker timeout", "upstream gateway error"],
+    "rootCause": "Upstream payment processor rate-limiting caused worker threads to block on synchronous HTTP sockets.",
+    "resolution": "Escalated to Payment Platform SRE and enabled circuit-breaker fallback.",
+    "runbookId": "RB-APP-01",
+    "outcome": "Escalated",
+    "durationMinutes": 27
+  },
+  {
+    "id": "TKT-8510",
+    "service": "customer-portal",
+    "environment": "Production",
+    "severity": "SEV-2",
+    "resolvedAt": "2026-09-12T18:05:00.000Z",
+    "title": "Portal edge CDN latency above 800ms during regional failover",
+    "symptoms": ["edge latency", "cdn", "customer-portal", "p99 latency"],
+    "rootCause": "Edge POP cache miss storm after origin health probe flapped.",
+    "resolution": "Escalated to Edge Network Engineering; origin shield re-enabled.",
+    "runbookId": null,
+    "outcome": "Escalated",
+    "durationMinutes": 22
+  }
+]

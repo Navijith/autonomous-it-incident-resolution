@@ -1,0 +1,36 @@
+digraph OpsPilot {
+  graph [rankdir=TB, bgcolor="white", pad="0.25", nodesep="0.28", ranksep="0.42", splines=ortho, fontname="Arial", label="AUTONOMOUS IT INCIDENT RESOLUTION - CONTROLLED MULTI-AGENT WORKFLOW", labelloc=t, fontsize=17, fontcolor="#172033"];
+  node [shape=box, style="rounded,filled", fillcolor="#F7F8FC", color="#DDE3EF", fontname="Arial", fontsize=10, fontcolor="#27334C", margin="0.16,0.10"];
+  edge [color="#7D8AA6", penwidth=1.2, arrowsize=0.7, fontname="Arial", fontsize=8, fontcolor="#66738C"];
+  incident [label="Incident input\nAlerts + logs + ticket", fillcolor="#EDF2FF", color="#C8D5FF"];
+  orch [label="Orchestrator Agent\nWorkflow coordinator", fillcolor="#192844", color="#192844", fontcolor="white"];
+  correlate [label="Alert Correlation Agent\nGroup related signals"];
+  logs [label="Log Analysis Agent\nExtract evidence"];
+  retrieve [label="Knowledge Retrieval Agent\nFind approved runbook"];
+  rca [label="Root Cause Agent\nHypothesis + confidence"];
+  plan [label="Remediation Planner\nBounded action + expected outcome"];
+  policy [label="Risk & Policy Gate", fillcolor="#FFF6E8", color="#F0D7A8"];
+  auto [label="LOW RISK\nPolicy-permitted simulated action", fillcolor="#EAF8F1", color="#C4EAD7"];
+  human [label="HIGH IMPACT\nWait for human approval", fillcolor="#FFF0F1", color="#F5C9CE"];
+  exec [label="Simulated Execution", fillcolor="#EEF2FF", color="#CAD5FF"];
+  validate [label="Validation Agent\nPost-action health checks"];
+  resolved [label="Resolved", fillcolor="#EAF8F1", color="#C4EAD7"];
+  rollback [label="Rollback / Escalation", fillcolor="#FFF6E8", color="#F0D7A8"];
+  audit [label="Auditable event log\nEvidence • decisions • approvals • outcomes", fillcolor="#F0F3F8", color="#D5DCE8"];
+  incident -> orch;
+  orch -> correlate; orch -> logs; orch -> retrieve;
+  correlate -> rca; logs -> rca; retrieve -> rca;
+  rca -> plan -> policy;
+  policy -> auto [label="Low risk"];
+  policy -> human [label="High impact"];
+  auto -> exec;
+  human -> exec [label="Approved"];
+  human -> rollback [label="Rejected"];
+  exec -> validate;
+  validate -> resolved [label="Pass"];
+  validate -> rollback [label="Fail"];
+  orch -> audit [style=dashed]; policy -> audit [style=dashed]; human -> audit [style=dashed]; exec -> audit [style=dashed]; validate -> audit [style=dashed]; rollback -> audit [style=dashed];
+  {rank=same; correlate; logs; retrieve}
+  {rank=same; auto; human}
+  {rank=same; resolved; rollback}
+}

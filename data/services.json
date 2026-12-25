@@ -1,0 +1,80 @@
+[
+  {
+    "id": "SVC-CHECKOUT",
+    "name": "checkout-api",
+    "tier": "Tier 1 (Mission Critical)",
+    "environment": "Production",
+    "owner": "Checkout SRE Team",
+    "lead": "sarah.chen@enterprise.internal",
+    "slo": "99.95% Availability · P95 Latency < 250ms",
+    "dependencies": ["orders-db", "payment-worker"],
+    "health": "Degraded",
+    "activeIncidents": ["INC-1001"],
+    "description": "Core checkout processing and cart transaction completion service."
+  },
+  {
+    "id": "SVC-ORDERS-DB",
+    "name": "orders-db",
+    "tier": "Tier 1 (Mission Critical)",
+    "environment": "Production",
+    "owner": "Database Engineering Team",
+    "lead": "db-sre-oncall@enterprise.internal",
+    "slo": "99.99% Query Availability · Max Pool Wait < 500ms",
+    "dependencies": [],
+    "health": "Degraded",
+    "activeIncidents": ["INC-1002"],
+    "description": "Primary transactional PostgreSQL cluster for customer orders and order history."
+  },
+  {
+    "id": "SVC-PAYMENT",
+    "name": "payment-worker",
+    "tier": "Tier 1 (Mission Critical)",
+    "environment": "Production",
+    "owner": "Payment Platform Team",
+    "lead": "alex.m@enterprise.internal",
+    "slo": "99.9% Async Job Throughput · Queue Lag < 500",
+    "dependencies": ["checkout-api", "notification-service"],
+    "health": "Healthy",
+    "activeIncidents": [],
+    "description": "Asynchronous settlement, payment gateway reconciliation, and invoice generation worker."
+  },
+  {
+    "id": "SVC-PORTAL",
+    "name": "customer-portal",
+    "tier": "Tier 2 (Business Essential)",
+    "environment": "Production",
+    "owner": "Web Experience Team",
+    "lead": "frontend-oncall@enterprise.internal",
+    "slo": "99.9% Web Uptime · Time To Interactive < 1.2s",
+    "dependencies": ["checkout-api"],
+    "health": "Healthy",
+    "activeIncidents": [],
+    "description": "Customer-facing web application and mobile responsive account portal."
+  },
+  {
+    "id": "SVC-FILE-WORKER",
+    "name": "file-processing-worker",
+    "tier": "Tier 3 (Internal Batch)",
+    "environment": "Staging",
+    "owner": "Document Platform Team",
+    "lead": "batch-ops@enterprise.internal",
+    "slo": "99.5% Job Completion Rate",
+    "dependencies": [],
+    "health": "Warning",
+    "activeIncidents": ["INC-1003"],
+    "description": "Staging document conversion and temporary file processing pipeline."
+  },
+  {
+    "id": "SVC-NOTIFY",
+    "name": "notification-service",
+    "tier": "Tier 2 (Business Essential)",
+    "environment": "Production",
+    "owner": "Communications Platform Team",
+    "lead": "notifications-ops@enterprise.internal",
+    "slo": "99.9% Dispatch Success Within 30s",
+    "dependencies": [],
+    "health": "Healthy",
+    "activeIncidents": [],
+    "description": "Transactional email, SMS, and push notification delivery service."
+  }
+]

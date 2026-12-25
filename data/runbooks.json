@@ -1,0 +1,121 @@
+[
+  {
+    "id": "RB-APP-01",
+    "version": "2.4.0",
+    "title": "Application Worker CPU Saturation & HTTP 5xx Response Triage",
+    "service": "checkout-api",
+    "owner": "Checkout SRE Team",
+    "lastReviewed": "2026-10-15",
+    "symptoms": ["CPU usage above 85%", "HTTP 503 response rate above 10%", "Upstream timeout logs", "Worker retry storm"],
+    "match": ["cpu", "worker", "high load", "503", "invoice-worker", "utilization", "checkout-api", "5xx"],
+    "steps": [
+      "Inspect Prometheus metric `container_cpu_usage_seconds_total` across worker instances",
+      "Verify gateway error rate on `/health/checkout` and `/api/v2/orders`",
+      "Examine application logs for unhandled exception loops or database lock timeouts",
+      "Check message broker queue depth to determine consumer lag"
+    ],
+    "diagnosticSteps": [
+      "Inspect Prometheus metric `container_cpu_usage_seconds_total` across worker instances",
+      "Verify gateway error rate on `/health/checkout` and `/api/v2/orders`",
+      "Examine application logs for unhandled exception loops or database lock timeouts",
+      "Check message broker queue depth to determine consumer lag"
+    ],
+    "preconditions": [
+      "Confirm at least 2 replica instances remain active behind load balancer before isolating worker",
+      "Verify worker process has exceeded 5-minute sustained CPU threshold (>85%)",
+      "Confirm recent deployment or retry loop is identified in telemetry logs"
+    ],
+    "remediationAction": {
+      "action": "Perform graceful restart of saturated invoice-worker process instance",
+      "target": "invoice-worker-instance-03",
+      "risk": "HIGH_IMPACT",
+      "scope": "Restarts single affected container process; does NOT modify underlying host, database, or traffic routing rules.",
+      "rationale": "Restarting a production worker can interrupt in-flight jobs. Operator confirmation from Incident Commander is mandatory.",
+      "expectedOutcome": "CPU utilization returns below 65%, worker queue lag drains below 250 messages, and checkout health check responds HTTP 200 within 60s."
+    },
+    "validationCriteria": [
+      { "name": "Host CPU Utilization", "target": "< 75%", "metric": "cpu_percent" },
+      { "name": "Service Health Endpoint", "target": "HTTP 200", "metric": "http_status" },
+      { "name": "Worker Queue Lag", "target": "< 300 messages", "metric": "queue_depth" }
+    ],
+    "rollbackProcedure": "If restarted instance fails to register healthy within 90 seconds, mark incident Escalated, route traffic away from instance-03 via service registry canary drain, and alert platform engineering."
+  },
+  {
+    "id": "RB-DB-02",
+    "version": "3.1.2",
+    "title": "Database Connection Pool Saturation & Idle Session Management",
+    "service": "orders-db",
+    "owner": "Database Engineering Team",
+    "lastReviewed": "2026-09-28",
+    "symptoms": ["Connection pool usage at 100%", "Acquire connection timeout > 5000ms", "Application threads blocked in waiting state"],
+    "match": ["database", "connection", "pool", "timeout", "saturation", "idle", "orders-db"],
+    "steps": [
+      "Execute read-only `pg_stat_activity` query to inspect session states (active vs idle in transaction)",
+      "Correlate APM DB connection wait time with query latency p95",
+      "Inspect client host breakdown to locate leaking client application instances"
+    ],
+    "diagnosticSteps": [
+      "Execute read-only `pg_stat_activity` query to inspect session states (active vs idle in transaction)",
+      "Correlate APM DB connection wait time with query latency p95",
+      "Inspect client host breakdown to locate leaking client application instances"
+    ],
+    "preconditions": [
+      "Confirm connection pool is at maximum configured limit (200 connections)",
+      "Confirm idle sessions identified exceed approved max idle age threshold (30 minutes)",
+      "Ensure no active long-running write transaction is attached to target sessions"
+    ],
+    "remediationAction": {
+      "action": "Terminate verified stale idle database sessions exceeding 30-minute idle threshold",
+      "target": "orders-db idle connection pool",
+      "risk": "HIGH_IMPACT",
+      "scope": "Terminates exclusively idle sessions with state 'idle' older than 30m; active transactions and replica connections are untouched.",
+      "rationale": "Closing database connections in production can affect pool stability if client reconnect logic is unthrottled. Requires Incident Commander approval.",
+      "expectedOutcome": "Pool utilization decreases below 80%, connection acquisition latency falls below 1.0s, and order queries resume normal latency."
+    },
+    "validationCriteria": [
+      { "name": "Connection Pool Utilization", "target": "< 80%", "metric": "pool_usage_percent" },
+      { "name": "Connection Wait Latency", "target": "< 1.0s", "metric": "wait_seconds" },
+      { "name": "Database Health Status", "target": "Healthy", "metric": "db_status" }
+    ],
+    "rollbackProcedure": "If connection acquisition remains degraded, initiate read-replica failover plan and escalate directly to Tier 3 Database Engineering."
+  },
+  {
+    "id": "RB-DISK-03",
+    "version": "1.8.0",
+    "title": "Staging Worker Filesystem Storage Threshold & Cache Cleanup",
+    "service": "file-processing-worker",
+    "owner": "Document Platform Team",
+    "lastReviewed": "2026-11-01",
+    "symptoms": ["Filesystem usage above 90%", "Temporary cache growth warning", "Disk space alerts on /var/tmp"],
+    "match": ["disk", "storage", "filesystem", "space", "temporary", "cache", "file-processing-worker"],
+    "steps": [
+      "Run read-only disk usage inspection on `/var/tmp` directory hierarchy",
+      "Check inode utilization and file age distribution",
+      "Verify that active batch jobs have completed before file pruning"
+    ],
+    "diagnosticSteps": [
+      "Run read-only disk usage inspection on `/var/tmp` directory hierarchy",
+      "Check inode utilization and file age distribution",
+      "Verify that active batch jobs have completed before file pruning"
+    ],
+    "preconditions": [
+      "Verify affected environment is non-production (Staging or Dev)",
+      "Verify target directory resides strictly in allowlisted path `/var/tmp/cache`",
+      "Verify file retention policy: only files older than 24 hours eligible for pruning"
+    ],
+    "remediationAction": {
+      "action": "Prune expired temporary files from allowlisted /var/tmp/cache directory",
+      "target": "file-processing-worker /var/tmp/cache",
+      "risk": "LOW_RISK",
+      "scope": "Deletes only expired cached rendering artifacts older than 24 hours in allowlisted staging directory; zero production files or application code touched.",
+      "rationale": "Standard automated maintenance within staging policy allowlist. Reversible and bounded.",
+      "expectedOutcome": "Filesystem usage on `/var/tmp` falls below 60%, and temporary directory usage drops by at least 8 GB."
+    },
+    "validationCriteria": [
+      { "name": "Filesystem Utilization", "target": "< 70%", "metric": "disk_percent" },
+      { "name": "Temporary Cache Size", "target": "< 6 GB", "metric": "cache_gb" },
+      { "name": "Batch Worker Health", "target": "Healthy", "metric": "worker_status" }
+    ],
+    "rollbackProcedure": "If disk cleanup fails to restore space or affects worker processing, suspend staging ingestion queue and trigger filesystem resize escalation."
+  }
+]
