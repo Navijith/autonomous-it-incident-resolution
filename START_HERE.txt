@@ -1,7 +1,7 @@
 AUTONOMOUS IT INCIDENT RESOLUTION (OpsPilot) - QUICK START
 
 1. Location of your project:
-   C:\Users\navij\.gemini\antigravity\scratch\autonomous-it-incident-resolution
+   D:\ALL MY PROJECTS\COLLEGE PROJECTS\PROJECT OR INTERSHIP\autonomous-it-incident-resolution
 
 2. Make sure Node.js 18 or newer is installed:
    node --version
